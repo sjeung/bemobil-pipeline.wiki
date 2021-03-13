@@ -1,4 +1,4 @@
-# BeMoBIL BIDS tools 2. Data in BIDS to .set 
+# BeMoBIL BIDS tools 
 
 ## To convert BIDS files to .set...  
 
