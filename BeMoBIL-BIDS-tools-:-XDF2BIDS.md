@@ -73,15 +73,15 @@ Please do scroll down and check out the bit on multi-session and multi-run handi
 
 ## Usage 1. "Express", or "import-only"
 
-       % configuration 
-       %--------------------------------------------------------------------------
-       %--------------------------------------------------------------------------
-       bemobil_config.study_folder             = 'M:\8_Conferences\MoBI Workshop\data\';
-       bemobil_config.filename_prefix          = 'vp_';
-       bemobil_config.raw_data_folder          = '0_raw-data\';
-       bemobil_config.filenames                = {'walk'}; 
-       bemobil_config.resample_freq            = 250;
-       bemobil_config.channel_locations_filename = [];
+    % configuration 
+    %--------------------------------------------------------------------------
+    %--------------------------------------------------------------------------
+    bemobil_config.study_folder             = 'M:\8_Conferences\MoBI Workshop\data\';
+    bemobil_config.filename_prefix          = 'vp_';
+    bemobil_config.raw_data_folder          = '0_raw-data\';
+    bemobil_config.filenames                = {'walk'}; 
+    bemobil_config.resample_freq            = 250;
+    bemobil_config.channel_locations_filename = [];
 
        % these streams should be processed as rigid body streams containing 3 dof position and 3 dof orientation data (e.g. derivatives and filters applied)
        bemobil_config.rigidbody_streams        = {'PhaseSpace_Rigid1','PhaseSpace_Rigid2', 'PhaseSpace_Rigid3', ...
