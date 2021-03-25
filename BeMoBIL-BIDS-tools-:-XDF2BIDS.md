@@ -69,7 +69,53 @@ To sum up, we recommend you to do the following
 If you still have questions like "So what about broken recording sessions?" or "How are sessions and runs different and how should that be reflected in my file names?"
 Please do scroll down and check out the bit on multi-session and multi-run handing 
 
-## A very standard usage 
+***
+
+## Usage 1. "Express", or "import-only"
+
+       % configuration 
+       %--------------------------------------------------------------------------
+       %--------------------------------------------------------------------------
+       bemobil_config.study_folder             = 'M:\8_Conferences\MoBI Workshop\data\';
+       bemobil_config.filename_prefix          = 'vp_';
+       bemobil_config.raw_data_folder          = '0_raw-data\';
+       bemobil_config.filenames                = {'walk'}; 
+       bemobil_config.resample_freq            = 250;
+       bemobil_config.channel_locations_filename = [];
+
+       % these streams should be processed as rigid body streams containing 3 dof position and 3 dof orientation data (e.g. derivatives and filters applied)
+       bemobil_config.rigidbody_streams        = {'PhaseSpace_Rigid1','PhaseSpace_Rigid2', 'PhaseSpace_Rigid3', ...
+                                            'PhaseSpace_Rigid4','PhaseSpace_Rigid5', 'PhaseSpace_Rigid6', ...
+                                            'PhaseSpace_Rigid7','PhaseSpace_Rigid8', 'PhaseSpace_Rigid9'};
+       bemobil_config.rigidbody_names          =  {'Head', 'LeftThigh', 'LeftLowerLeg', ...
+                                            'LeftAnkle', 'LeftForeFoot', 'RighttThigh', ...
+                                            'RightLowerLeg', 'RightAnkle', 'RightForeFoot'}; 
+       bemobil_config.rigidbody_anat           = {'head', 'left thigh', 'left lower leg', ...
+                                            'left ankle', 'left forefoot', 'right thigh', ...
+                                            'right lower leg', 'right ankle', 'right forefoot'}; 
+
+       % motion data 
+       bemobil_config.bids_rbsessions                 = true(1,numel(bemobil_config.rigidbody_streams));
+       bemobil_config.bids_motion_positionunits       = 'meters';                  % if multisession, cell array of size 1 x session number
+       bemobil_config.bids_motion_orientationunits    = 'radians';                 % if multisession, cell array of size 1 x session number
+       bemobil_config.bids_data_folder                 = '1_BIDS-data-minimal\';
+       bemobil_config.bids_eegkeyword                  = 'BrainVision';                  % marker streams also contain these strings. However, only the continuous stream is imported
+       bemobil_config.bids_tasklabel                   = 'walking';
+
+       % custom function names - customization recommended for data sets that have
+       %                         an 'unconventional' naming scheme for motion channels
+       bemobil_config.bids_motionconvert_custom    = 'bids_motionconvert_mobiworkshop';
+       bemobil_config.bids_parsemarkers_custom     = 'bids_parsemarkers_mobiworkshop';
+
+       % numerical IDs 
+       %--------------------------------------------------------------------------
+       numericalIDs                            = [64,66,76,78]; 
+
+       bemobil_xdf2bids(bemobil_config, numericalIDs)
+
+
+
+## Usage 2. "Full BIDS" with metadata for data sharing 
 ### 1. Fill out the relevant fields in bemobil_config struct
 
 Following is a detailed description of the example script 'example_bemobil_bids_xdf2bids.m' 
