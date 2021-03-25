@@ -1,0 +1,1 @@
+The goal of BeMoBIL BIDS tools is twofold. 1) It serves as the importer part of the BeMoBIL pipeline and 2) it enables users to convert MoBI data recorded in BeMoBIL to BIDS. 
