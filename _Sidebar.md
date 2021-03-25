@@ -1,5 +1,5 @@
-# My menu
-* [Home][home]
+# BeMoBIL BIDS tools
+* [Introduction][home]
 * [BeMoBIL BIDS tools : xdf2bids][bidstoolsXB]
 * [BeMoBIL BIDS tools : bids2set][bidstoolsBS]
 
