@@ -96,8 +96,8 @@ Please do scroll down and check out the bit on multi-session and multi-run handi
 
     % motion data 
     bemobil_config.bids_rbsessions                 = true(1,numel(bemobil_config.rigidbody_streams));
-    bemobil_config.bids_motion_positionunits       = 'meters';                  % if multisession, cell array of size 1 x session number
-    bemobil_config.bids_motion_orientationunits    = 'radians';                 % if multisession, cell array of size 1 x session number
+    bemobil_config.bids_motion_positionunits       = 'm';                  % if multisession, cell array of size 1 x session number
+    bemobil_config.bids_motion_orientationunits    = 'rad';                 % if multisession, cell array of size 1 x session number
     bemobil_config.bids_data_folder                 = '1_BIDS-data-minimal\';
     bemobil_config.bids_eegkeyword                  = 'BrainVision';                  % marker streams also contain these strings. However, only the continuous stream is imported
     bemobil_config.bids_tasklabel                   = 'walking';
