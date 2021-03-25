@@ -1,5 +1,3 @@
-# BeMoBIL BIDS tools 1. Source data in .xdf to BIDS
-
 ## To convert .xdf to BIDS...  
 
 As of now the components in BeMoBIL BIDS tool are as follows
