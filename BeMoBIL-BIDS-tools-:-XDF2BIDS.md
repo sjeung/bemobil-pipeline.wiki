@@ -114,6 +114,7 @@ Please do scroll down and check out the bit on multi-session and multi-run handi
        bemobil_xdf2bids(bemobil_config, numericalIDs)
 
 
+***
 
 ## Usage 2. "Full BIDS" with metadata for data sharing 
 ### 1. Fill out the relevant fields in bemobil_config struct
