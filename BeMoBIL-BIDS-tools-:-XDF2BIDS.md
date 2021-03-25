@@ -113,7 +113,7 @@ The first section writes the struct "bemobil_config" with some bids-specific fie
     bemobil_config.study_folder             = 'M:\8_Conferences\MoBI Workshop\data\';
     bemobil_config.filename_prefix          = 'vp_';
     bemobil_config.raw_data_folder          = '0_raw-data\';
-    bemobil_config.filenames                = {'_walk'}; 
+    bemobil_config.filenames                = {'walk'}; 
     bemobil_config.resample_freq            = 250;
     bemobil_config.rigidbody_streams        = {'PhaseSpace_Rigid1','PhaseSpace_Rigid2', 'PhaseSpace_Rigid3', ...
                                             'PhaseSpace_Rigid4','PhaseSpace_Rigid5', 'PhaseSpace_Rigid6', ...
