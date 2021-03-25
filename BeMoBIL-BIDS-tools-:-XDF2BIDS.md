@@ -6,12 +6,10 @@ As of now the components in BeMoBIL BIDS tool are as follows
   this is the main function that calls other configuration scripts below  
 - **bemobil_bids_motioncfg.m**   
   default motion specific configuration    
-- **bemobil_bids_eegcfg.m**  
-  default eeg specific configuration  
 - **bemobil_bids_motionconvert.m**  
-  deafault function for processing the motion data (e.g., quat2eul conversion)
+  default function for processing the motion data (e.g., quat2eul conversion)
 - **bemobil_bids_parsemarkers.m**  
-  deafault function for processing the events 
+  default function for processing the events 
 
 
 Dependencies
