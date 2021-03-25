@@ -88,7 +88,7 @@ Please do scroll down and check out the bit on multi-session and multi-run handi
                                             'PhaseSpace_Rigid4','PhaseSpace_Rigid5', 'PhaseSpace_Rigid6', ...
                                             'PhaseSpace_Rigid7','PhaseSpace_Rigid8', 'PhaseSpace_Rigid9'};
 
-    bemobil_config.bids_eegkeyword          = 'BrainVision';                  % marker streams also contain these strings. However, only the continuous stream is imported
+    bemobil_config.bids_eegkeyword          = 'BrainVision';                 
 
     % custom function names - customization recommended for data sets that have
     %                         an 'unconventional' naming scheme for motion channels
