@@ -83,18 +83,12 @@ Please do scroll down and check out the bit on multi-session and multi-run handi
     bemobil_config.resample_freq            = 250;
     bemobil_config.channel_locations_filename = [];
 
-    % these streams should be processed as rigid body streams containing 3 dof position and 3 dof orientation data (e.g. derivatives and filters applied)
+    % keywords for identifying motion streams to process
     bemobil_config.rigidbody_streams        = {'PhaseSpace_Rigid1','PhaseSpace_Rigid2', 'PhaseSpace_Rigid3', ...
                                             'PhaseSpace_Rigid4','PhaseSpace_Rigid5', 'PhaseSpace_Rigid6', ...
                                             'PhaseSpace_Rigid7','PhaseSpace_Rigid8', 'PhaseSpace_Rigid9'};
 
-    % motion data 
-    bemobil_config.bids_rbsessions                 = true(1,numel(bemobil_config.rigidbody_streams));
-    bemobil_config.bids_motion_positionunits       = 'm';                  % if multisession, cell array of size 1 x session number
-    bemobil_config.bids_motion_orientationunits    = 'rad';                 % if multisession, cell array of size 1 x session number
-    bemobil_config.bids_data_folder                 = '1_BIDS-data-minimal\';
-    bemobil_config.bids_eegkeyword                  = 'BrainVision';                  % marker streams also contain these strings. However, only the continuous stream is imported
-    bemobil_config.bids_tasklabel                   = 'walking';
+    bemobil_config.bids_eegkeyword          = 'BrainVision';                  % marker streams also contain these strings. However, only the continuous stream is imported
 
     % custom function names - customization recommended for data sets that have
     %                         an 'unconventional' naming scheme for motion channels
