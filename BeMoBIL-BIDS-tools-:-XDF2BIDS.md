@@ -1,6 +1,6 @@
 ## To convert .xdf to BIDS...  
 
-As of now the components in BeMoBIL BIDS tool are as follows
+The list of functions used for XDF to BIDS conversion are as follows :  
 
 - **bemobil_xdf2bids.m**  
   this is the main function that calls other configuration scripts below  
@@ -22,12 +22,6 @@ currently data2bids and xdf2fieldtrip versions used here are not in the standard
 a tool to aid in sorting files according to the natural order 
 Stephen Cobeldick (2021). [Natural-Order Filename Sort](https://www.mathworks.com/matlabcentral/fileexchange/47434-natural-order-filename-sort), MATLAB Central File Exchange. Retrieved March 1, 2021.
   
-
-It also uses the homemade quat2eul conversion function utils_quat2eul.m.
-There is no dependency on the rest of the BeMoBIL pipeline as long as the configuration is correct. 
-
-We do hope to make your life easier, not harder.  
-So if you are confused by anything, and have any suggestions regarding BeMoBIL BIDS tools please don't hesitate to contact <seinjeung@gmail.com>.
 
 # How to use 
 
