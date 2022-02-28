@@ -18,7 +18,6 @@ data2bids version from this repository is required.
 
 Below is an example of unprocessed source data.
 
-  .../
     0_source-data/
        vp_64/vp_64_stand.xdf
        vp_64/vp_64_walk.xdf
@@ -33,7 +32,6 @@ For importing each file, one would fill out configuration fields as follows :
 
 Below is what the files look like after conversion. Now the EEG and motion data that was in a single .xdf file are separated into different files in their own BIDS formats (metadata files omitted in this example). 
 
-  .../
     1_BIDS-data/
         sub-064/ses-walk/eeg/sub-064_ses-walk_task-dual_eeg.eeg
         sub-064/ses-walk/motion/sub-064_ses-walk_task-dual_motion.tsv 
