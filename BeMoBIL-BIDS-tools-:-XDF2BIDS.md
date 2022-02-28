@@ -1,67 +1,64 @@
 ## To convert .xdf to BIDS...  
 
-The list of functions used for XDF to BIDS conversion are as follows :  
+The list of functions used for XDF to BIDS conversion are as follows :
 
 - **bemobil_xdf2bids.m**  
-  this is the main function that calls other configuration scripts below  
-- **bemobil_bids_motioncfg.m**   
-  default motion specific configuration    
-- **bemobil_bids_motionconvert.m**  
-  default function for processing the motion data (e.g., quat2eul conversion)
+  this is the main function that calls other configuration scripts below   
 - **bemobil_bids_parsemarkers.m**  
   default function for processing the events 
 
-
 Dependencies
 
-- **FieldTrip**     
-currently data2bids and xdf2fieldtrip versions used here are not in the standard release. 
-(now they are [here]( https://github.com/sjeung/fieldtrip/tree/motion2bids))
-
-- **natsortorder**  
-a tool to aid in sorting files according to the natural order 
-Stephen Cobeldick (2021). [Natural-Order Filename Sort](https://www.mathworks.com/matlabcentral/fileexchange/47434-natural-order-filename-sort), MATLAB Central File Exchange. Retrieved March 1, 2021.
-  
+- **[FieldTrip](https://github.com/fieldtrip/fieldtrip)**     
+data2bids version from this repository is required. 
 
 # How to use 
 
 ## Naming and organizing your files
 
-Assuming that you have some experience with BeMoBIL pipelne and know how to organize your data so that the standard mobilab import can deal with it, you are good to go. 
-But there is notable difference between BeMoBIL and BIDS conventions in how file names are broken down to different components.
+Below is an example of unprocessed source data.
 
-If you have been using the standard import in the pipeline already, your source data would look something like this :   
+  .../
+    0_source-data/
+       vp_64/vp_64_stand.xdf
+       vp_64/vp_64_walk.xdf
+       vp_66/vp_66_stand.xdf
+       vp_66/vp_66_walk.xdf
 
-<a href="url"><img src="https://github.com/sjeung/bemobil-pipeline/blob/bemobil_bids/resources/bidstools/unises1.png" width="450" ></a>  
+For importing each file, one would fill out configuration fields as follows :  
 
-The components come from bemobil config fields 'filename_prefix' and 'filenames'. 
-Note that we are now assuming that there is the entry in 'filenames' is a cell that contains only one name. For multi-session and multi-run cases, please scroll down this page and read the corresponding subsection. This also deals with what to do when one continuous recording has been broken down into multiple files. 
+      cfg.filename   = '.../0_source-data/vp_64/vp_64.stand.xdf'; 
+      cfg.task       = 'dual';
+      cfg.session    = 'walk'; 
 
+Below is what the files look like after conversion. Now the EEG and motion data that was in a single .xdf file are separated into different files in their own BIDS formats (metadata files omitted in this example). 
 
-But now moving on with a single-subject, single-file case. 
-BIDS has this field called 'task label' that will look like this in the BIDS-formatted file below. 
+  .../
+    1_BIDS-data/
+        sub-064/ses-walk/eeg/sub-064_ses-walk_task-dual_eeg.eeg
+        sub-064/ses-walk/motion/sub-064_ses-walk_task-dual_motion.tsv 
+        sub-064/ses-stand/eeg/sub-064_ses-stand_task-dual_eeg.eeg
+        sub-064/ses-stand/motion/sub-064_ses-stand_task-dual_motion.tsv
 
+        sub-066/ses-walk/eeg/sub-066_ses-walk_task-dual_eeg.eeg
+        sub-066/ses-walk/motion/sub-066_ses-walk_task-dual_motion.tsv
+        sub-066/ses-stand/eeg/sub-066_ses-stand_task-dual_eeg.eeg
+        sub-066/ses-stand/motion/sub-066_ses-stand_task-dua_motion.tsv
 
-<a href="url"><img src="https://github.com/sjeung/bemobil-pipeline/blob/bemobil_bids/resources/bidstools/unises2.png" width="500" ></a>  
+And then, if you later convert the unisession BIDS data to BeMoBIL compatible .set files, it will look like this (.fdt files omitted for brevity). Note that now there is an additional **merged_EEG.set** file per participant, that has both sessions merged. We are currently not providing the option to merge motion data across sessions, as there is typically a mismatch between the number of motion channels present in the data.
 
+        2_raw-EEGLAB/
+           vp_64/vp_64_walk_EEG.set  
+           vp_64/vp_64_stand_EEG.set  
+           vp_64/vp_64_walk_MOTION.set  
+           vp_64/vp_64_stand_MOTION.set
+           vp_64/vp_64_merged_EEG.set
 
-Now the name is taken from the BIDS-specific config field called 'bids_tasklabel'. This label can differ from the 'filenames' entry, and the 'filenames' entry is not even visible at this step, which can be confusing.  
-Entries in field 'filenames' can be interpreted both as a tasklabel in a unisession case and session labels in a multisession case (for example, when there is one VR and one desktop session per participant, filenames are equivalent to session labels 'VR' and 'Destkop' but the task label is 'NavigationTask'. On the other hand, in a unisession case with only one 'filenames' element, this will be used like a task label). This is again, detailed later in the document. Note that, in a single session case, the value of 'bids_tasklabel' will not appear again within the pipeline. However, when you are converting the data set to BIDS in order to share it, we recommend you make it informative enough for people who do not know the data set. For example, using string "VirtualWalkOnStraightLines" instead of "VNE1" is more desirable. 'bids_tasklabel' field exists also because, unlike the pipeline, BIDS does not allow usage of certain characters in tasklabels. For instance, 'VN_E1' is OK to use in the BeMoBIL pipeline but BIDS does not allow 'task-VN_E1'. 
-
-
-And then, if you later convert the unisession BIDS data to BeMoBIL compatible .set files, it will look like this. 
-
-
-<a href="url"><img src="https://github.com/sjeung/bemobil-pipeline/blob/bemobil_bids/resources/bidstools/unises3.png" width="400" ></a>  
-
-
-To sum up, we recommend you to do the following 
-
-> single-session data set : only the single entry in 'filenames' is important, but also try to find a sensible name for 'bids_tasklabel'  
-> multi-session data set : use multiple 'filenames' to indicate keywords that represent each session and 'bids_tasklabel' as the name of the task common to all sessions
-
-If you still have questions like "So what about broken recording sessions?" or "How are sessions and runs different and how should that be reflected in my file names?"
-Please do scroll down and check out the bit on multi-session and multi-run handing 
+           vp_66/vp_66_walk_EEG.set  
+           vp_66/vp_66_stand_EEG.set  
+           vp_66/vp_66_walk_MOTION.set  
+           vp_66/vp_66_stand_MOTION.set 
+           vp_66/vp_66_merged_EEG.set
 
 ***
 
@@ -72,9 +69,8 @@ Please do scroll down and check out the bit on multi-session and multi-run handi
     %--------------------------------------------------------------------------
     bemobil_config.study_folder             = 'M:\8_Conferences\MoBI Workshop\data\';
     bemobil_config.filename_prefix          = 'vp_';
-    bemobil_config.raw_data_folder          = '0_raw-data\';
-    bemobil_config.filenames                = {'walk'}; 
-    bemobil_config.resample_freq            = 250;
+    bemobil_config.source_data_folder       = '0_surce-data\';
+    bemobil_config.session_names            = {'walk'}; 
     bemobil_config.channel_locations_filename = [];
 
     % keywords for identifying motion streams to process
@@ -82,7 +78,7 @@ Please do scroll down and check out the bit on multi-session and multi-run handi
                                             'PhaseSpace_Rigid4','PhaseSpace_Rigid5', 'PhaseSpace_Rigid6', ...
                                             'PhaseSpace_Rigid7','PhaseSpace_Rigid8', 'PhaseSpace_Rigid9'};
 
-    bemobil_config.bids_eegkeyword          = 'BrainVision';                 
+    bemobil_config.bids_eeg_keyword          = 'BrainVision';                 
 
     % custom function names - customization recommended for data sets that have
     %                         an 'unconventional' naming scheme for motion channels
@@ -95,7 +91,6 @@ Please do scroll down and check out the bit on multi-session and multi-run handi
 
     bemobil_xdf2bids(bemobil_config, numericalIDs)
 
-
 ***
 
 ## Usage 2. "Full BIDS" with metadata for data sharing 
@@ -106,30 +101,26 @@ The first section writes the struct "bemobil_config" with some bids-specific fie
 
     bemobil_config.study_folder             = 'M:\8_Conferences\MoBI Workshop\data\';
     bemobil_config.filename_prefix          = 'vp_';
-    bemobil_config.raw_data_folder          = '0_raw-data\';
-    bemobil_config.filenames                = {'walk'}; 
-    bemobil_config.resample_freq            = 250;
+    bemobil_config.source_data_folder       = '0_source-data\';
+    bemobil_config.session_names            = {'walk'};  
     bemobil_config.rigidbody_streams        = {'PhaseSpace_Rigid1','PhaseSpace_Rigid2', 'PhaseSpace_Rigid3', ...
-                                            'PhaseSpace_Rigid4','PhaseSpace_Rigid5', 'PhaseSpace_Rigid6', ...
-                                            'PhaseSpace_Rigid7','PhaseSpace_Rigid8', 'PhaseSpace_Rigid9'};
-    bemobil_config.channel_locations_filename = [];                            
+                                               'PhaseSpace_Rigid4','PhaseSpace_Rigid5', 'PhaseSpace_Rigid6', ...
+                                               'PhaseSpace_Rigid7','PhaseSpace_Rigid8', 'PhaseSpace_Rigid9'};
+    bemobil_config.channel_locations_filename = '_eloc.elc';                            
 
     % bids fields 
     bemobil_config.bids_data_folder         = '1_BIDS-data\';
     bemobil_config.bids_rbsessions          = true(1,numel(bemobil_config.rigidbody_streams));
-    bemobil_config.bids_eegkeyword          = {'BrainVision'}; 
-    bemobil_config.bids_tasklabel           = 'walking';
+    bemobil_config.bids_eeg_keyword         = {'BrainVision'}; 
+    bemobil_config.bids_task_label          = 'walking';
     
-    % custom function names - customization highly recommeded, especially when not using HTC-Vive
-    bemobil_config.bids_motioncfg_custom        = 'bids_motioncfg_mobiworkshop';
+    % custom function names - customization highly recommeded
     bemobil_config.bids_motionconvert_custom    = 'bids_motionconvert_mobiworkshop';
     bemobil_config.bids_parsemarkers_custom     = 'bids_parsemarkers_mobiworkshop';
 
-Here the last seven fields are used speficially for bids processing. So, you can leave them unspecified if you go the direct path from .xdf to .set and don't need to use BeMoBIL BIDS tools.
 
-The last three fields are needed when you want to operate on the motion or event data more closely and will be described later in section **Custom functions used for .xdf to BIDS conversion**. Custom functions are essential for motion setups other than HTC Vive and also for parsing events properly. Even when it works without custom functions, it is highly recommened that one looks are each default files (bemobil_bids_motioncfg.m, bemobil_bids_motionconvert.m, bemobil_bids_parsemarkers.m) to double check what happens. 
-Now some more detailed description of the four BIDS specific fields below...
-
+The last two fields are needed when you want to operate on the motion or event data more closely and will be described later in section **Custom functions used for .xdf to BIDS conversion**. Custom functions are essential for sharing data with a full set of metadata and also for parsing events properly. Even when it works without custom functions, it is highly recommended that one looks at each default files (bemobil_bids_motionconvert.m, bemobil_bids_parsemarkers.m) to double check what happens. 
+Some more detailed description of the four BIDS specific fields below.
 
        bemobil_config.bids_data_folder     = '1_BIDS-data\';  
 
@@ -145,14 +136,14 @@ default value : LOGICAL ones of size numel(filenames) X numel(rigidbody_streams)
 This indicates which streams are included in repective recording sessions. For instance, in the example above, playerTransform might only be present in session 'VR', so the first row '1,1,1,1' means all rigidbody streams are present in 'VR' session but the '1,0,0,0' in the second row means only the first type of rigidbody is in session 'desktop'.
        
       
-      bemobil_config.bids_eegkeyword      = {'EEG'}; 
+      bemobil_config.bids_eeg_keyword      = {'EEG'}; 
        
 type : Cell  
 default value : {'EEG'}  
 A cell containing the keyword to be used to identify EEG stream.
 
 
-       bemobil_config.bids_tasklabel      = 'walking';
+       bemobil_config.bids_task_label      = 'walking';
 
 type : STRING  
 default value : 'defaulttask'  
@@ -163,99 +154,95 @@ Task label to be used in constructing bids filenames with no '_' or '-' characte
 
 The next step is to specify general metadata about the data set. Every data set in BIDS **must** include this information about the authors, institution, and the task. For details please refer to [BIDS page for modality agnostic files](https://bids-specification.readthedocs.io/en/stable/03-modality-agnostic-files.html).
 
-    generalinfo = [];
+    general_info = [];
 
     % root directory (where you want your bids data to be saved)
-    generalinfo.bidsroot                                = fullfile(bemobil_config.study_folder, bemobil_config.bids_data_folder); 
+    general_info.bidsroot                                = fullfile(bemobil_config.study_folder, bemobil_config.bids_data_folder); 
 
     % required for dataset_description.json
-    generalinfo.dataset_description.Name                = 'Walking task in the young and old';
-    generalinfo.dataset_description.BIDSVersion         = 'unofficial extension';
+    general_info.dataset_description.Name                = 'Walking task in the young and old';
+    general_info.dataset_description.BIDSVersion         = 'unofficial extension';
 
     % optional for dataset_description.json
-    generalinfo.dataset_description.License             = 'n/a';
-    generalinfo.dataset_description.Authors             = 'JP & KG';
-    generalinfo.dataset_description.Acknowledgements    = 'Acknowledgements here';
-    generalinfo.dataset_description.Funding             = 'n/a';
-    generalinfo.dataset_description.ReferencesAndLinks  = 'n/a';
-    generalinfo.dataset_description.DatasetDOI          = 'n/a';
+    general_info.dataset_description.License             = 'n/a';
+    general_info.dataset_description.Authors             = 'JP & KG';
+    general_info.dataset_description.Acknowledgements    = 'Acknowledgements here';
+    general_info.dataset_description.Funding             = 'n/a';
+    general_info.dataset_description.ReferencesAndLinks  = 'n/a';
+    general_info.dataset_description.DatasetDOI          = 'n/a';
 
     % general information shared across modality specific json files 
-    generalinfo.InstitutionName                         = 'Technische Universitaet zu Berlin';
-    generalinfo.InstitutionalDepartmentName             = 'Biological Psychology and Neuroergonomics';
-    generalinfo.InstitutionAddress                      = 'Strasse des 17. Juni 135, 10623, Berlin, Germany';
-    generalinfo.TaskDescription                         = 'Participants walked repeatedly on a straight path.';
-    generalinfo.task                                    = bemobil_config.bids_tasklabel;  
+    general_info.InstitutionName                         = 'Technische Universitaet zu Berlin';
+    general_info.InstitutionalDepartmentName             = 'Biological Psychology and Neuroergonomics';
+    general_info.InstitutionAddress                      = 'Strasse des 17. Juni 135, 10623, Berlin, Germany';
+    general_info.TaskDescription                         = 'Participants walked repeatedly on a straight path.';
+    general_info.task                                    = bemobil_config.bids_task_label;  
 
 
-### 3. Specify participant information  
+### 3. Specify eeg metadata   
+    eeg_info.eeg.PowerLineFrequency                       = 50;                    
+    eeg_info.eeg.EEGReference                            = 'FCz';  
+
+### 4. Specify motion metadata    
+
+    % data type and acquisition label   
+    motion_info.acq                                     = 'PhS';  
+
+    % motion specific fields in json  
+    motion_info.motion.Manufacturer                     = 'PhaseSpace';  
+    motion_info.motion.ManufacturersModelName           = 'Impulse X2';  
+    motion_info.motion.RecordingType                    = 'continuous';  
+
+### 5. Specify participant information  
 
 Finally, participant information is **recommended** to be specified also following the description in [BIDS page for modality agnostic files](https://bids-specification.readthedocs.io/en/stable/03-modality-agnostic-files.html).
 
     % here describe the fields in the participant file
     % for numerical values  : 
-    %       subjectData.fields.[insert your field name here].Description    = 'describe what the field contains';
-    %       subjectData.fields.[insert your field name here].Unit           = 'write the unit of the quantity';
+    %       subject_info.fields.[insert your field name here].Description    = 'describe what the field contains';
+    %       subject_info.fields.[insert your field name here].Unit           = 'write the unit of the quantity';
     % for values with discrete levels :
-    %       subjectData.fields.[insert your field name here].Description    = 'describe what the field contains';
-    %       subjectData.fields.[insert your field name here].Levels.[insert the name of the first level] = 'describe  what the level means';
-    %       subjectData.fields.[insert your field name here].Levels.[insert the name of the Nth level]   = 'describe what the level means';
+    %       subject_info.fields.[insert your field name here].Description    = 'describe what the field contains';
+    %       subject_info.fields.[insert your field name here].Levels.[insert the name of the first level] = 'describe  what the level means';
+    %       subject_info.fields.[insert your field name here].Levels.[insert the name of the Nth level]   = 'describe what the level means';
     %--------------------------------------------------------------------------
-    subjectData.fields.age.Description          = 'age of the participant'; 
-    subjectData.fields.age.Unit                 = 'years'; 
-    subjectData.fields.sex.Description          = 'sex of the participant'; 
-    subjectData.fields.sex.Levels.M             = 'male'; 
-    subjectData.fields.sex.Levels.F             = 'female'; 
-    subjectData.fields.group.Description        = 'experiment group';
-    subjectData.fields.group.Levels.young       = 'younger participants under 40';
-    subjectData.fields.group.Levels.old         = 'older participants over 65';
-    subjectData.fields.handedness.Description    = 'handedness of the participant';
-    subjectData.fields.handedness.Levels.R       = 'right-handed';
-    subjectData.fields.handedness.Levels.L       = 'left-handed';
+    subject_info.fields.age.Description          = 'age of the participant'; 
+    subject_info.fields.age.Unit                 = 'years'; 
+    subject_info.fields.sex.Description          = 'sex of the participant'; 
+    subject_info.fields.sex.Levels.M             = 'male'; 
+    subject_info.fields.sex.Levels.F             = 'female'; 
+    subject_info.fields.group.Description        = 'experiment group';
+    subject_info.fields.group.Levels.young       = 'younger participants under 40';
+    subject_info.fields.group.Levels.old         = 'older participants over 65';
+    subject_info.fields.handedness.Description    = 'handedness of the participant';
+    subject_info.fields.handedness.Levels.R       = 'right-handed';
+    subject_info.fields.handedness.Levels.L       = 'left-handed';
 
 This part above is going to be used in writing a Json file for participant data. The role of the Json file is to describe the names and values of the variables that are considered to be "participant information". For generic fields such as age and sex, this kind of description may appear redundant, but the importance becomes obvious when we consider fields that are specific to the experiment, such as "group". Once you have identified and described all variables to be saved as participant information, you can start filling out the table below. 
 
     % names of the columns - 'nr' column is just the numerical IDs of subjects
     %                         do not change the name of this column 
-    subjectData.cols = {'nr',   'age',  'sex',  'group',    'handedness'};
-    subjectData.data = {64,     71,     'F',    'old',      'R' ; ...
+    subject_info.cols = {'nr',   'age',  'sex',  'group',    'handedness'};
+    subject_info.data = {64,     71,     'F',    'old',      'R' ; ...
                        66,     67,     'M',    'old',      'R' ; ...
                        76,     34,     'M',    'young',    'R' ; ...
                        78,     33,     'M',    'young',    'R' };
 
-Note that the first column of this table is reserved for numerical IDs of the participants. It is then followed by the names of variables you have described in **subjecData.fields**. 
+Note that the first column of this table is reserved for numerical IDs of the participants. It is then followed by the names of variables you have described in **subject_info.fields**.   
 
-Finally, you can now call function **bemobil_xdf2bids.m** with all three of the structs above as inputs. 
 
-        bemobil_xdf2bids(bemobil_config, generalinfo, subjectData)
+### 6. Convert  
+
+Finally, you can now call function **bemobil_xdf2bids.m** with all of the structs above as inputs. If you skip the metadata, the first two inputs "bemobil_config" and "numericalIDs" will suffice.
+
+        bemobil_xdf2bids(bemobil_config, numericalIDs, 'general_metadata', general_info, 'motion_metadata', motion_info, 'eeg_metadata', eeg_info, 'participant_metadata', subject_info)
+
 
 
 ## Custom functions used for .xdf to BIDS conversion 
 
-### 1. Motion configuration and conversion script 
-The two files below (one script and one function) can be replaced by custom mfiles. What they do is to figure out which streams are associated with which object and which channels are associated with which types of motion data (for instance, is that channel containing position x coordinates or y anlges in euler rotations). Motion data collected in BeMoBIL usually come in quaternions, which have to be converted to Euler angles.
-
-- **bemobil_bids_motioncfg.m**   
-  default motion specific configuration    
-  
-      % copy general fields 
-      motioncfg       = cfg; 
-
-      % data type and acquisition label
-      motioncfg.datatype                                = 'motion';
-      motioncfg.acq                                     = 'ViveTrackers';
-
-      % motion specific fields in json
-      motioncfg.motion.Manufacturer                     = 'HTC-VIVE';
-      motioncfg.motion.ManufacturersModelName           = 'VIVE Pro';
-      motioncfg.motion.RecordingType                    = 'continuous'; 
-
-      % coordinate system
-      motioncfg.coordsystem.MotionCoordinateSystem      = 'RUF';
-      motioncfg.coordsystem.MotionRotationRule          = 'left-hand'; 
-      motioncfg.coordsystem.MotionRotationOrder         = 'ZXY'; 
-
-The default configuration file above is used to specify metadata about the motion recording setup and the coordinate system that your motion data uses. If any of the information above deviates from your data set, this file has to be replaced with a custom file. This is best done by copy pasting the content of bemobil_bids_motioncfg.m, modifying the fileds, and renaming it. Then you can specify the name of the custom file in bemobil_config.bids_motioncfg. The script also takes the header information to construct channel information for motion data. The header is first read from the .xdf data and then modified by the 'bemobil_bids_motionconvert.m' below, which can also be replaced with a custom function. 
+### 1. Motion conversion function 
+This function can be replaced by custom mfiles. What it does is to figure out which streams are associated with which object and which channels are associated with which types of motion data (for instance, is that channel containing position x coordinates or y anlges in euler rotations). Motion data collected in BeMoBIL usually come in quaternions, which have to be converted to Euler angles.
 
 - **bemobil_bids_motionconvert.m**  
   deafault function for processing the motion data (e.g., quat2eul conversion)
@@ -333,6 +320,28 @@ It is also possible to use numerical indices of the streams. However, this seems
 - automatic 
 If you do NOT specify any stream, it will automatically assume that the stream of the highest sampling rate is eeg and will also try to import all other streams to be put in a single file. This might be fine if you only have EEG data in your .xdf file but complicates things downstream when you have more modalities. 
 
-## For other modalities than EEG and motion and other things still missing
+## For importing EEG only
+If your data only contains EEG streams, simply set **bemobil_config.other_data_types = {}**. If this field is not created, the scripts automatically assume that your data contains EEG + Motion. 
 
-There is a plan to also support some other modalities that are often used in MoBI research. 
+## For other modalities than EEG and motion 
+
+One can import them as type "generic physiological data (PHYSIO)". The is done by setting **bemobil_config.other_data_types = {'physio'}**. This can be used to import any continuous recordings. The metadata is minimal and the channel names will be saved in the resulting **_physio.json** file in field "Columns". Because it can deal with generic data types, it doesn't do any type-specific processing and relies heavily on channel labels in .xdf file. 
+
+If you have both motion AND physio data,  **bemobil_config.other_data_types = {'physio', 'motion'}** is possible. Below is an example of conversion config for .xdf containing both motion and physio. Analogous to motion data, one can specify the stream keywords from the .xdf to indicate which streams are to be imported as physio (bemobil_config.physio_streams) and which streams are included in which sessions.  
+
+
+    % example of data containing both motion and physio (force plate) data. There were 4 experimental sessions. 
+    bemobil_config.other_data_types         = {'motion', 'physio'}; 
+
+    % these streams should be processed as rigid body streams containing 3 dof position and 3 dof orientation data (e.g. derivatives and filters applied)
+    bemobil_config.rigidbody_streams        = {'TrackerBlue','TrackerYellow', 'TrackerRed', ...
+                                            'TrackerWhite','TrackerGreen'};
+    bemobil_config.rigidbody_names          =  {'RightFoot', 'Hip', 'RightHand', ...
+                                            'LeftHand', 'LeftFoot'}; 
+    bemobil_config.rigidbody_anat           = {'right forefoot', 'hip', 'right back of the hand', ...
+                                            'left back of the hand', 'left forefood'};                          
+    bemobil_config.bids_rb_in_sessions      = [1,1,1,1,1; 1,1,1,1,1; 1,1,1,1,1; 0,0,0,0,0]; sessions                                        
+                                      
+    % physio data 
+    bemobil_config.physio_streams           = {'ForcePlateData'};
+    bemobil_config.bids_phys_in_sessions      = [1; 1; 1; 1]; sessions   
