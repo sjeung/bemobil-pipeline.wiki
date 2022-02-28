@@ -271,40 +271,6 @@ The default function below deals with events. It does a bare minum processing on
 - **bemobil_bids_parsemarkers.m**  
   deafault function for processing the events 
 
-## Multi-session, multi-run cases
-
-Some caution is required when the source .xdf files are split into multiple runs.  
-At the moment, we consider these runs to be split parts of a continuous recording.  
-So those run files in a single session will be first saved as different run files in BIDS but will be merged when you import from BIDS to .set using BeMoBIL tools. 
-
-
-Entries in **bemobil_config.filenames** will search through the raw data directory of the participant and group together .xdf files with matching keyword in the name into one session. If there are multiple files in one session, they will be given separate 'run' numbers in the file name
-
-         
-The order of runs rely on incremental name sorting using the ["Nature Order File Sorting Tool"](https://www.mathworks.com/matlabcentral/fileexchange/47434-natural-order-filename-sort)
-for example,
-
-                   sub-1\sub-1_VNE1_VR_rec1.xdf
-                   sub-1\sub-1_VNE1_VR_rec2.xdf
-                   sub-1\sub-1_VNE1_VR_rec11.xdf
-                   sub-1\sub-1_VNE1_desktop.xdf
-                   
-will be organized into
-
-                   sub-001\ses-VR\sub-001_ses-VR_task-VNE1_run-1_eeg.bdf
-                   sub-001\ses-VR\sub-001_ses-VR_task-VNE1_run-2_eeg.bdf
-                   sub-001\ses-VR\sub-001_ses-VR_task-VNE1_run-11_eeg.bdf
-                   sub-001\ses-desktop\sub-001_ses-desktop_task-VNE1_eeg.bdf
-               
-and then be merged into one .set file later (when you used bids2set) in that order (*'run-1, run-2, run-11'*), instead of (*'run-1, run-11, run-2'*).
-
-This is why it is important to name the .xdf files correctly. You would not want the merged file to have random order.
-This below is a bad example as the order is 1) not clear to human readers and 2) can be shuffled in the merged file
-
-                   sub-1\sub-1_VNE1_VR_first.xdf  % don't do this!      
-                   sub-1\sub-1_VNE1_VR_old1.xdf   % don't do this!
-                   sub-1\sub-1_VNE1_VR_test.xdf   % don't do this!
-
 ## Selecting streams by other methods
 
 To use these methods you would have to modify the scripts on your own. They are just briefly described here. 
