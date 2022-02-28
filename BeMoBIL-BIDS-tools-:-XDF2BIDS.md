@@ -199,52 +199,11 @@ Finally, you can now call function **bemobil_xdf2bids.m** with all of the struct
 
 
 
-## Custom functions used for .xdf to BIDS conversion 
-
-### 1. Motion conversion function 
-This function can be replaced by custom mfiles. What it does is to figure out which streams are associated with which object and which channels are associated with which types of motion data (for instance, is that channel containing position x coordinates or y anlges in euler rotations). Motion data collected in BeMoBIL usually come in quaternions, which have to be converted to Euler angles.
-
-- **bemobil_bids_motionconvert.m**  
-  deafault function for processing the motion data (e.g., quat2eul conversion)
-  
-      motionOut = bemobil_bids_motionconvert(motionIn, objects, pi, si, di)
- 
- This function takes inputs 'motionIn' (motion data directly read from the .xdf file), 'objects' (names of objects in 'bemobil_config.rigidbody_streams'), and then the three indices for participant, session, and datafile. The latter three indices are unused by default. They are there as inputs so one can take care of file-specific problems (e.g., misassigned trackers for some participants) here. The output 'motionOut' will now have correct entries in hdr.label, hdr.chantype, hdr.chanunit that will be used for constructing columns in channels.tsv.
- 
-     
-        quaternionIndices = NaN(1,4); 
-    
-        for qi = 1:4
-            quaternionIndices(qi) = find(strcmp(labelsPre, [objects{ni} '_quat_' quaternionComponents{qi}]));        
-        end
-    
-        cartIndices = NaN(1,3); 
-    
-        for ci = 1:3
-            cartIndices(ci) = find(strcmp(labelsPre, [objects{ni} '_rigid_' cartCoordinates{ci}]));
-        end
-        
-Above is part of the default motionconvert function, demonstrating why it sometimes has to be customized. here the channels containing quaternion components are found by the labels of the channels in .xdf data. It assumes that the label has the format 'objectname_quat_x'. This may of course not be the case for all data sets which is why you might work on that part so that the right channel indices can be found. 
-    
-  
-### 2. Marker processing 
+## Marker processing 
 The default function below deals with events. It does a bare minum processing on marker stream included in the .xdf file, namely replacing undefined durations with zeros and generate a generic events.json file. If you are not going to share the BIDS data, it is fine to leave it like this. But if you want to enable people to make sense out of your events and organize differen kinds of information as columns in the events.tsv file, use a custom function for parsing them as you convert data set to bids. 
 
 - **bemobil_bids_parsemarkers.m**  
   deafault function for processing the events 
-
-## Selecting streams by other methods
-
-To use these methods you would have to modify the scripts on your own. They are just briefly described here. 
-
-- effective sampling rate 
-You may also want to select streams using the range of effective sampling rate, if your stream names are tricky to work with.
-
-- numerical indices of the stream
-It is also possible to use numerical indices of the streams. However, this seems to differ from session to session. 
-
-- automatic 
-If you do NOT specify any stream, it will automatically assume that the stream of the highest sampling rate is eeg and will also try to import all other streams to be put in a single file. This might be fine if you only have EEG data in your .xdf file but complicates things downstream when you have more modalities. 
 
 ## For importing EEG only
 If your data only contains EEG streams, simply set **bemobil_config.other_data_types = {}**. If this field is not created, the scripts automatically assume that your data contains EEG + Motion. 
