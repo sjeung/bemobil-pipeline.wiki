@@ -8,11 +8,13 @@ Dependencies
 
 - SCCN **bids-matlab-tools**     
 
-# Example usage
+## Example usage
 
         config                          = [];                                 % reset for each loop 
         config.bids_target_folder       = '...\1_BIDS-data';                  % required
         config.study_folder             = studyFolder;                           
         config.session_names            = sessionNames;
         config.raw_EEGLAB_data_folder   = '2_raw-EEGLAB-fullfiles';
+
+        bemobil_bids2set(config)
    
