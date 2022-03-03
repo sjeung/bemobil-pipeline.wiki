@@ -3,9 +3,11 @@
 The list of functions used for XDF to BIDS conversion are as follows :
 
 - **bemobil_xdf2bids.m**  
-  this is the main function that calls other configuration scripts below   
+  this is the main function    
 - **bemobil_bids_parsemarkers.m**  
   default function for processing the events 
+- **bemobil_bids_motionconvert.m**  
+  default function for processing motion data 
 
 Dependencies
 
@@ -71,13 +73,9 @@ And then, if you later convert the unisession BIDS data to BeMoBIL compatible .s
     config.eeg.chanloc              = '.../0_source-data/vp_64/vp_64_stand.xdf'; % optional, eeg channel location files if provided
  
     % keywords for identifying motion streams to process
-    config.motion.streams{1}.name
-    config.motion.streams{1}.tracksys
-    config.motion.streams{1}.tracked_points
-
-    config.motion.streams{2}.name
-    config.motion.streams{2}.tracksys
-    config.motion.streams{2}.tracked_points
+    config.motion.streams{1}.name              = 'Rigidbody'; 
+    config.motion.streams{1}.tracksys          = 'PhaseSpace'; 
+    config.motion.streams{1}.tracked_points    =  {'leftHand', 'rightHand'}; 
 
     % run xdf2bids script 
     bemobil_xdf2bids(config)
@@ -193,14 +191,14 @@ Note that the first column of this table is reserved for numerical IDs of the pa
 
 ### 6. Convert  
 
-Finally, you can now call function **bemobil_xdf2bids.m** with all of the structs above as inputs. If you skip the metadata, the first two inputs "bemobil_config" and "numericalIDs" will suffice.
+Finally, you can now call function **bemobil_xdf2bids.m** with all of the structs above as inputs. If you skip the metadata, the first input "bemobil_config" will suffice.
 
-        bemobil_xdf2bids(bemobil_config, numericalIDs, 'general_metadata', general_info, 'motion_metadata', motion_info, 'eeg_metadata', eeg_info, 'participant_metadata', subject_info)
+        bemobil_xdf2bids(bemobil_config, 'general_metadata', general_info, 'motion_metadata', motion_info, 'eeg_metadata', eeg_info, 'participant_metadata', subject_info)
 
 
 
 ## Marker processing 
-The default function below deals with events. It does a bare minum processing on marker stream included in the .xdf file, namely replacing undefined durations with zeros and generate a generic events.json file. If you are not going to share the BIDS data, it is fine to leave it like this. But if you want to enable people to make sense out of your events and organize differen kinds of information as columns in the events.tsv file, use a custom function for parsing them as you convert data set to bids. 
+The default function below deals with events. It does a bare minimum processing on marker stream included in the .xdf file, namely replacing undefined durations with zeros and generate a generic events.json file. If you are not going to share the BIDS data, it is fine to leave it like this. But if you want to enable people to make sense out of your events and organize differen kinds of information as columns in the events.tsv file, use a custom function for parsing them as you convert data set to bids. 
 
 - **bemobil_bids_parsemarkers.m**  
   deafault function for processing the events 
@@ -217,16 +215,3 @@ If you have both motion AND physio data,  **bemobil_config.other_data_types = {'
 
     % example of data containing both motion and physio (force plate) data. There were 4 experimental sessions. 
     bemobil_config.other_data_types         = {'motion', 'physio'}; 
-
-    % these streams should be processed as rigid body streams containing 3 dof position and 3 dof orientation data (e.g. derivatives and filters applied)
-    bemobil_config.rigidbody_streams        = {'TrackerBlue','TrackerYellow', 'TrackerRed', ...
-                                            'TrackerWhite','TrackerGreen'};
-    bemobil_config.rigidbody_names          =  {'RightFoot', 'Hip', 'RightHand', ...
-                                            'LeftHand', 'LeftFoot'}; 
-    bemobil_config.rigidbody_anat           = {'right forefoot', 'hip', 'right back of the hand', ...
-                                            'left back of the hand', 'left forefood'};                          
-    bemobil_config.bids_rb_in_sessions      = [1,1,1,1,1; 1,1,1,1,1; 1,1,1,1,1; 0,0,0,0,0]; sessions                                        
-                                      
-    % physio data 
-    bemobil_config.physio_streams           = {'ForcePlateData'};
-    bemobil_config.bids_phys_in_sessions      = [1; 1; 1; 1]; sessions   
